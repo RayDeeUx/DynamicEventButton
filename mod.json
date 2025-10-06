@@ -1,5 +1,5 @@
 {
-	"geode": "4.4.0",
+	"geode": "4.7.0",
 	"gd": {
 		"win": "2.2074",
 		"mac": "2.2074",
@@ -8,7 +8,7 @@
 	},
 	"id": "raydeeux.dynamiceventbutton",
 	"name": "DynamicEventButton",
-	"version": "v1.0.2",
+	"version": "v1.0.3",
 	"developer": "RayDeeUx",
 	"description": "Retextures the Event button based on the current Event level.",
 	"repository": "https://github.com/RayDeeUx/DynamicEventButton",
@@ -30,6 +30,20 @@
 			"description": "Wraps the level name to the next line if needed.",
 			"type": "bool",
 			"default": false
+		},
+		"kerning": {
+			"name": "Level Name Kerning",
+			"description": "You should only change this if you know what you're doing.",
+			"type": "int",
+			"default": 0,
+			"min": -5,
+			"max": 5,
+			"controls": {
+				"slider": false,
+				"input": false,
+				"arrows": true,
+				"big-arrows": false
+			}
 		},
 		"alwaysSkeletal": {
 			"name": "Always Skeletal Shenanigans",

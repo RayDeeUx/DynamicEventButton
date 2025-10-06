@@ -1,4 +1,7 @@
 # DynamicEventButton Changelog
+## v1.0.3
+- Experimental iOS JIT-less support.
+- Added `Level Name Kerning` for those who want to match their texture pack's font's kerning for other CreatorLayer buttons.
 ## v1.0.2
 - Adjusted a few smaller things to better adapt to cases when level creators leave the Caps Lock key on when naming their Event levels. 
 ## v1.0.1
