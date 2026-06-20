@@ -22,9 +22,12 @@ static const std::unordered_map<TextureQuality, float> textureQualityToScaleForG
 	{kTextureQualityHigh, 1.f * 1.f * 1.f},
 };
 
+// https://raw.githubusercontent.com/RayDeeUx/DynamicEventButtonData/main/{}/{}.png
+// https://codeberg.org/RayDeeUx/DynamicEventButtonData/raw/branch/main/{}/{}.png
+
 #define LOAD_LAZY_SPRITE(mcl, eventID, eventName)\
 	MyCreatorLayer::Fields* fields = mcl->m_fields.self();\
-	const std::string& formattedURL = fmt::format("https://raw.githubusercontent.com/RayDeeUx/DynamicEventButtonData/main/{}/{}.png", whichFolder, eventID);\
+	const std::string& formattedURL = fmt::format("https://codeberg.org/RayDeeUx/DynamicEventButtonData/raw/branch/main/{}/{}.png", whichFolder, eventID);\
 	EventButtonData currentEventData = { eventID, eventName, formattedURL };\
 	fields->m_eventIcon = Ref(LazySprite::create({40.f, 40.f}, false));\
 	fields->m_eventIcon->setLoadCallback([mcl, currentEventData](const Result<>& result) {\

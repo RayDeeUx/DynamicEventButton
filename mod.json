@@ -1,17 +1,17 @@
 {
-	"geode": "4.7.0",
+	"geode": "5.7.1",
 	"gd": {
-		"win": "2.2074",
-		"mac": "2.2074",
-		"ios": "2.2074",
-		"android": "2.2074"
+		"win": "2.2081",
+		"mac": "2.2081",
+		"ios": "2.2081",
+		"android": "2.2081"
 	},
 	"id": "raydeeux.dynamiceventbutton",
 	"name": "DynamicEventButton",
-	"version": "v1.0.3",
+	"version": "v1.0.5",
 	"developer": "RayDeeUx",
 	"description": "Retextures the Event button based on the current Event level.",
-	"repository": "https://github.com/RayDeeUx/DynamicEventButton",
+	"repository": "https://codeberg.org/RayDeeUx/DynamicEventButton",
 	"settings": {
 		"enabled": {
 			"name": "Enabled",

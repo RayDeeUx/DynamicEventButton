@@ -1,4 +1,8 @@
 # DynamicEventButton Changelog
+## v1.0.5
+- Update the mod to use a different endpoint for fetching event logos.
+## v1.0.4
+- Port to GD 2.2081.
 ## v1.0.3
 - Experimental iOS JIT-less support.
 - Added `Level Name Kerning` for those who want to match their texture pack's font's kerning for other CreatorLayer buttons.
