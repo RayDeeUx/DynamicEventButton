@@ -1,4 +1,7 @@
 # DynamicEventButton Changelog
+## v1.0.6
+- Allow changing the endpoint for fetching event logos.
+- Fix a bug where levels shorter than a certain amount created tall labels.
 ## v1.0.5
 - Update the mod to use a different endpoint for fetching event logos.
 ## v1.0.4
