@@ -26,12 +26,12 @@ static const std::unordered_map<TextureQuality, float> textureQualityToScaleForG
 // https://raw.githubusercontent.com/RayDeeUx/DynamicEventButtonData/main/{}/{}.png
 // https://codeberg.org/RayDeeUx/DynamicEventButtonData/raw/branch/main/{}/{}.png
 
-#define GITHUB fmt::format("https://raw.githubusercontent.com/RayDeeUx/DynamicEventButtonData/main/{}/{}.png", whichFolder, eventID)
-#define CODEBERG fmt::format("https://codeberg.org/RayDeeUx/DynamicEventButtonData/raw/branch/main/{}/{}.png", whichFolder, eventID)
+#define GITHUB(eventID) fmt::format("https://raw.githubusercontent.com/RayDeeUx/DynamicEventButtonData/main/{}/{}.png", whichFolder, eventID)
+#define CODEBERG(eventID) fmt::format("https://codeberg.org/RayDeeUx/DynamicEventButtonData/raw/branch/main/{}/{}.png", whichFolder, eventID)
 
 #define LOAD_LAZY_SPRITE(mcl, eventID, eventName)\
 	MyCreatorLayer::Fields* fields = mcl->m_fields.self();\
-	const std::string& formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? GITHUB : CODEBERG;\
+	const std::string& formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? GITHUB(eventID) : CODEBERG(eventID);\
 	EventButtonData currentEventData = { eventID, eventName, formattedURL };\
 	fields->m_eventIcon = Ref(LazySprite::create({40.f, 40.f}, false));\
 	fields->m_eventIcon->setLoadCallback([mcl, currentEventData](const Result<>& result) {\
@@ -103,7 +103,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 			if (fields->m_eventIcon->getUserFlag("attempted-again"_spr)) return log::info("giving up now, there's no point in trying a third time");
 			fields->m_eventIcon->setUserFlag("attempted-again"_spr, true);
 			const int eventID = currentEventID;
-			eventButtonData.formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? CODEBERG : GITHUB;
+			eventButtonData.formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? CODEBERG(eventID) : GITHUB(eventID);
 			fields->m_eventIcon->loadFromUrl(eventButtonData.formattedURL);
 			return;
 		}
@@ -173,11 +173,11 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 
 		if (!wordWrapping) return;
 
-		levelNameLabel->setAlignment(Alignment::Center);
+		levelNameLabel->setAlignment(geode::Label::Alignment::Center);
 		levelNameLabel->setScale(levelNameLabel->getScale() * 1.1f);
 		levelNameLabel->setPositionY(levelNameLabel->getPositionY() + 2.f);
 
-		levelNameLabelShadow->setAlignment(Alignment::Center);
+		levelNameLabelShadow->setAlignment(geode::Label::Alignment::Center);
 		levelNameLabelShadow->setScale(levelNameLabelShadow->getScale() * 1.1f);
 		levelNameLabelShadow->setPositionY(levelNameLabelShadow->getPositionY() + 2.f);
 	}
