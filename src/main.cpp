@@ -3,6 +3,7 @@
 #include <Geode/modify/CreatorLayer.hpp>
 #include <Geode/ui/LazySprite.hpp>
 #include <Geode/utils/web.hpp>
+#include <Geode/ui/Label.hpp>
 
 using namespace geode::prelude;
 
@@ -25,9 +26,12 @@ static const std::unordered_map<TextureQuality, float> textureQualityToScaleForG
 // https://raw.githubusercontent.com/RayDeeUx/DynamicEventButtonData/main/{}/{}.png
 // https://codeberg.org/RayDeeUx/DynamicEventButtonData/raw/branch/main/{}/{}.png
 
+#define GITHUB fmt::format("https://raw.githubusercontent.com/RayDeeUx/DynamicEventButtonData/main/{}/{}.png", whichFolder, eventID)
+#define CODEBERG fmt::format("https://codeberg.org/RayDeeUx/DynamicEventButtonData/raw/branch/main/{}/{}.png", whichFolder, eventID)
+
 #define LOAD_LAZY_SPRITE(mcl, eventID, eventName)\
 	MyCreatorLayer::Fields* fields = mcl->m_fields.self();\
-	const std::string& formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? fmt::format("https://raw.githubusercontent.com/RayDeeUx/DynamicEventButtonData/main/{}/{}.png", whichFolder, eventID) : fmt::format("https://codeberg.org/RayDeeUx/DynamicEventButtonData/raw/branch/main/{}/{}.png", whichFolder, eventID);\
+	const std::string& formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? GITHUB : CODEBERG;
 	EventButtonData currentEventData = { eventID, eventName, formattedURL };\
 	fields->m_eventIcon = Ref(LazySprite::create({40.f, 40.f}, false));\
 	fields->m_eventIcon->setLoadCallback([mcl, currentEventData](const Result<>& result) {\
@@ -88,11 +92,20 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 
 		return true;
 	}
-	void onEventLevelIconDownloadFinished(const Result<>& result, const EventButtonData& eventButtonData) {
+	void onEventLevelIconDownloadFinished(const Result<>& result, EventButtonData eventButtonData) {
 		Fields* fields = this->m_fields.self();
 		const int currentEventID = eventButtonData.eventID;
 		const std::string& currentEventName = eventButtonData.eventName;
-		if (!fields || !fields->m_eventIcon || result.isErr()) return log::info("could not load level icon for event level ID {} ({})", currentEventID, currentEventName);
+		if (!fields || !fields->m_eventIcon) return log::error("no fields or event icon found");
+
+		if (result.isErr()) {
+			log::info("could not load level icon for event level ID {} ({})", currentEventID, currentEventName);
+			if (fields->m_eventIcon->getUserFlag("attempted-again"_spr)) return log::info("giving up now, there's no point in trying a third time");
+			fields->m_eventIcon->setUserFlag("attempted-again"_spr, true);
+			eventButtonData.formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? CODEBERG : GITHUB;
+			fields->m_eventIcon->loadFromUrl(eventButtonData.formattedURL);
+			return;
+		}
 
 		FIND_EVENT_BUTTON_FROM(this) log::info("could not find eventButton");
 		FIND_CHILD_SPRITE_FROM(eventButton) log::info("could not find childSprite");
@@ -108,7 +121,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		fields->m_eventIcon->setZOrder(1);
 		if (currentEventID == 14) {
 			// boomkitty + arclia special treatment
-			fields->m_eventIcon->setScale(fields->m_eventIcon->getScale()* textureQualityToScaleForGangsterRapOnly.at(CCDirector::get()->getLoadedTextureQuality()));
+			fields->m_eventIcon->setScale(fields->m_eventIcon->getScale() * textureQualityToScaleForGangsterRapOnly.at(CCDirector::get()->getLoadedTextureQuality()));
 			fields->m_eventIcon->setPositionX(50.f);
 		} else {
 			const CCSize originalSize = replacementSprite->getContentSize();
@@ -124,17 +137,19 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		});\
 		fields->m_eventIconShadow->loadFromUrl(eventButtonData.formattedURL);
 
-		CCLabelBMFont* levelNameLabelShadow = CCLabelBMFont::create(currentEventName.c_str(), "bigFont.fnt");
+		const bool wordWrapping = Mod::get()->getSettingValue<bool>("wordWrapping") && currentEventName.length() < 16;
+
+		geode::Label* levelNameLabelShadow = geode::Label::create(currentEventName, "bigFont.fnt");
 		levelNameLabelShadow->setExtraKerning(std::clamp<int>(static_cast<int>(Mod::get()->getSettingValue<int64_t>("kerning")), -5, 5));
 		levelNameLabelShadow->setPosition({52.f + .85f, 22.5f - .85f});
-		levelNameLabelShadow->limitLabelWidth(80.f, .5f, .0001f);
+		wordWrapping ? levelNameLabelShadow->setMaxWidth(80.f) : levelNameLabelShadow->setLimitLabelWidth(80.f, .5f, .0001f);
 		levelNameLabelShadow->setColor({0, 0, 0});
 		levelNameLabelShadow->setOpacity(128);
 		replacementSprite->addChild(levelNameLabelShadow);
 
-		CCLabelBMFont* levelNameLabel = CCLabelBMFont::create(currentEventName.c_str(), "bigFont.fnt");
+		geode::Label* levelNameLabel = CCLabelBMFont::create(currentEventName, "bigFont.fnt");
 		levelNameLabel->setExtraKerning(levelNameLabelShadow->getExtraKerning());
-		levelNameLabel->limitLabelWidth(80.f, .5f, .0001f);
+		wordWrapping ? levelNameLabel->setMaxWidth(80.f) : levelNameLabel->setLimitLabelWidth(80.f, .5f, .0001f);
 		levelNameLabel->setPosition({52.f, 22.5f});
 		replacementSprite->addChild(levelNameLabel);
 
@@ -155,46 +170,12 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 			levelNameLabelShadow->setVisible(false);
 		}
 
-		if (!Mod::get()->getSettingValue<bool>("wordWrapping")) return;
+		if (!wordWrapping) return;
 
-		if (currentEventName.length() < 16) return log::info("level name is not over 15 characters long, exiting early");
-
-		const std::vector<std::string>& splitName = string::split(currentEventName, " ");
-		if (splitName.size() == 1) return log::info("level name is one word, exiting early");
-
-		int longestWord = -1;
-		int index = -1;
-		int longestWordIndex = -1;
-		std::vector<int> wordLengths {};
-		std::string newLevelString = "";
-
-		for (const std::string& word : splitName) wordLengths.push_back(static_cast<int>(word.length()));
-		for (const int& length : wordLengths) {
-			index++;
-			if (length < longestWord) continue;
-			longestWord = length;
-			longestWordIndex = index;
-		}
-		log::info("longestWord: {}", longestWord);
-		log::info("longestWordIndex: {}", longestWordIndex);
-
-		index = -1;
-		for (const std::string& word : splitName) {
-			index++;
-			newLevelString = newLevelString.append(word);
-			if (index != longestWordIndex && index + 1 != longestWordIndex) {
-				newLevelString = newLevelString.append(" ");
-			} else {
-				newLevelString = newLevelString.append("\n");
-			}
-		}
-
-		levelNameLabel->setString(newLevelString.c_str());
 		levelNameLabel->setAlignment(kCCTextAlignmentCenter);
 		levelNameLabel->setScale(levelNameLabel->getScale() * 1.1f);
 		levelNameLabel->setPositionY(levelNameLabel->getPositionY() + 2.f);
 
-		levelNameLabelShadow->setString(newLevelString.c_str());
 		levelNameLabelShadow->setAlignment(kCCTextAlignmentCenter);
 		levelNameLabelShadow->setScale(levelNameLabelShadow->getScale() * 1.1f);
 		levelNameLabelShadow->setPositionY(levelNameLabelShadow->getPositionY() + 2.f);

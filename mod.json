@@ -1,5 +1,5 @@
 {
-	"geode": "5.7.1",
+	"geode": "5.9.0",
 	"gd": {
 		"win": "2.2081",
 		"mac": "2.2081",
@@ -8,7 +8,7 @@
 	},
 	"id": "raydeeux.dynamiceventbutton",
 	"name": "DynamicEventButton",
-	"version": "v1.0.6",
+	"version": "v1.0.7",
 	"developer": "RayDeeUx",
 	"description": "Retextures the Event button based on the current Event level.",
 	"repository": "https://codeberg.org/RayDeeUx/DynamicEventButton",
@@ -54,7 +54,7 @@
 			"name": "Use GitHub For Images",
 			"description": "If disabled, tries to fetch images from Codeberg instead.",
 			"type": "bool",
-			"default": true
+			"default": false
 		},
 		"logging": {
 			"name": "Logging",
