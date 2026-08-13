@@ -99,6 +99,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		if (!fields || !fields->m_eventIcon) return log::error("no fields or event icon found");
 
 		if (result.isErr()) {
+			log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
 			log::info("could not load level icon for event level ID {} ({})", currentEventID, currentEventName);
 			if (fields->m_eventIcon->getUserFlag("attempted-again"_spr)) return log::info("giving up now, there's no point in trying a third time");
 			fields->m_eventIcon->setUserFlag("attempted-again"_spr, true);
@@ -187,6 +188,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		if (!fields || !fields->m_eventIconShadow || !fields->m_eventIcon) return;
 
 		if (shadowResult.isErr()) {
+			log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
 			log::info("could not load level icon shadow for event level ID {} ({})", eventButtonData.eventID, eventButtonData.eventName);
 			if (fields->m_eventIconShadow->getUserFlag("attempted-again"_spr)) return log::info("giving up now, there's no point in trying a third time");
 			fields->m_eventIconShadow->setUserFlag("attempted-again"_spr, true);
