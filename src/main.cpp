@@ -31,7 +31,7 @@ static const std::unordered_map<TextureQuality, float> textureQualityToScaleForG
 
 #define LOAD_LAZY_SPRITE(mcl, eventID, eventName)\
 	MyCreatorLayer::Fields* fields = mcl->m_fields.self();\
-	const std::string& formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? GITHUB : CODEBERG;
+	const std::string& formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? GITHUB : CODEBERG;\
 	EventButtonData currentEventData = { eventID, eventName, formattedURL };\
 	fields->m_eventIcon = Ref(LazySprite::create({40.f, 40.f}, false));\
 	fields->m_eventIcon->setLoadCallback([mcl, currentEventData](const Result<>& result) {\
@@ -147,7 +147,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		levelNameLabelShadow->setOpacity(128);
 		replacementSprite->addChild(levelNameLabelShadow);
 
-		geode::Label* levelNameLabel = CCLabelBMFont::create(currentEventName, "bigFont.fnt");
+		geode::Label* levelNameLabel = geode::Label::create(currentEventName, "bigFont.fnt");
 		levelNameLabel->setExtraKerning(levelNameLabelShadow->getExtraKerning());
 		wordWrapping ? levelNameLabel->setMaxWidth(80.f) : levelNameLabel->setLimitLabelWidth(80.f, .5f, .0001f);
 		levelNameLabel->setPosition({52.f, 22.5f});
