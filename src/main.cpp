@@ -69,8 +69,8 @@ static const std::unordered_map<TextureQuality, float> textureQualityToScaleForG
 
 class $modify(MyCreatorLayer, CreatorLayer) {
 	struct Fields {
-		Ref<LazySprite> m_eventIcon;
-		Ref<LazySprite> m_eventIconShadow;
+		geode::Ref<LazySprite> m_eventIcon;
+		geode::Ref<LazySprite> m_eventIconShadow;
 	};
 	bool init() {
 		if (!CreatorLayer::init()) return false;
@@ -98,16 +98,20 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		const std::string& currentEventName = eventButtonData.eventName;
 		if (!fields || !fields->m_eventIcon) return log::error("no fields or event icon found");
 
+		// log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
+
 		if (result.isErr()) {
-			log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
-			log::info("could not load level icon for event level ID {} ({})", currentEventID, currentEventName);
+			// log::info("could not load level icon for event level ID {} ({})", currentEventID, currentEventName);
 			if (fields->m_eventIcon->getUserFlag("attempted-again"_spr)) return log::info("giving up now, there's no point in trying a third time");
 			fields->m_eventIcon->setUserFlag("attempted-again"_spr, true);
 			const int eventID = currentEventID;
 			eventButtonData.formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? CODEBERG(eventID) : GITHUB(eventID);
+			// log::info("trying again with {}", eventButtonData.formattedURL);
 			fields->m_eventIcon->loadFromUrl(eventButtonData.formattedURL);
 			return;
 		}
+
+		// log::info("making event icon now. successful URL: {}", eventButtonData.formattedURL);
 
 		FIND_EVENT_BUTTON_FROM(this) log::info("could not find eventButton");
 		FIND_CHILD_SPRITE_FROM(eventButton) log::info("could not find childSprite");
@@ -187,16 +191,20 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 
 		if (!fields || !fields->m_eventIconShadow || !fields->m_eventIcon) return;
 
+		// log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
+
 		if (shadowResult.isErr()) {
-			log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
-			log::info("could not load level icon shadow for event level ID {} ({})", eventButtonData.eventID, eventButtonData.eventName);
+			// log::info("could not load level icon shadow for event level ID {} ({})", eventButtonData.eventID, eventButtonData.eventName);
 			if (fields->m_eventIconShadow->getUserFlag("attempted-again"_spr)) return log::info("giving up now, there's no point in trying a third time");
 			fields->m_eventIconShadow->setUserFlag("attempted-again"_spr, true);
 			const int eventID = eventButtonData.eventID;
 			eventButtonData.formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? CODEBERG(eventID) : GITHUB(eventID);
+			// log::info("trying again with {}", eventButtonData.formattedURL);
 			fields->m_eventIconShadow->loadFromUrl(eventButtonData.formattedURL);
 			return;
 		}
+
+		// log::info("making event icon shadow now. successful URL: {}", eventButtonData.formattedURL);
 
 		replacementSprite->addChild(fields->m_eventIconShadow);
 
