@@ -181,10 +181,20 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		levelNameLabelShadow->setScale(levelNameLabelShadow->getScale() * 1.1f);
 		levelNameLabelShadow->setPositionY(levelNameLabelShadow->getPositionY() + 2.f);
 	}
-	void onEventLevelIconShadowDownloadFinished(const Result<>& shadowResult, const EventButtonData& eventButtonData, CCSprite* replacementSprite) {
+	void onEventLevelIconShadowDownloadFinished(const Result<>& shadowResult, EventButtonData eventButtonData, CCSprite* replacementSprite) {
 		const Fields* fields = this->m_fields.self();
 
-		if (!fields || !fields->m_eventIconShadow || !fields->m_eventIcon || shadowResult.isErr()) return log::info("could not load level icon shadow for event level ID {} ({})", eventButtonData.eventID, eventButtonData.eventName);
+		if (!fields || !fields->m_eventIconShadow || !fields->m_eventIcon) return;
+
+		if (shadowResult.isErr()) {
+			log::info("could not load level icon shadow for event level ID {} ({})", eventButtonData.eventID, eventButtonData.eventName);
+			if (fields->m_eventIconShadow->getUserFlag("attempted-again"_spr)) return log::info("giving up now, there's no point in trying a third time");
+			fields->m_eventIconShadow->setUserFlag("attempted-again"_spr, true);
+			const int eventID = eventButtonData.eventID;
+			eventButtonData.formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? CODEBERG(eventID) : GITHUB(eventID);
+			fields->m_eventIconShadow->loadFromUrl(eventButtonData.formattedURL);
+			return;
+		}
 
 		replacementSprite->addChild(fields->m_eventIconShadow);
 
