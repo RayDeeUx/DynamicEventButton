@@ -102,6 +102,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 			log::info("could not load level icon for event level ID {} ({})", currentEventID, currentEventName);
 			if (fields->m_eventIcon->getUserFlag("attempted-again"_spr)) return log::info("giving up now, there's no point in trying a third time");
 			fields->m_eventIcon->setUserFlag("attempted-again"_spr, true);
+			const int eventID = currentEventID;
 			eventButtonData.formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? CODEBERG : GITHUB;
 			fields->m_eventIcon->loadFromUrl(eventButtonData.formattedURL);
 			return;
@@ -172,11 +173,11 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 
 		if (!wordWrapping) return;
 
-		levelNameLabel->setAlignment(kCCTextAlignmentCenter);
+		levelNameLabel->setAlignment(Alignment::Center);
 		levelNameLabel->setScale(levelNameLabel->getScale() * 1.1f);
 		levelNameLabel->setPositionY(levelNameLabel->getPositionY() + 2.f);
 
-		levelNameLabelShadow->setAlignment(kCCTextAlignmentCenter);
+		levelNameLabelShadow->setAlignment(Alignment::Center);
 		levelNameLabelShadow->setScale(levelNameLabelShadow->getScale() * 1.1f);
 		levelNameLabelShadow->setPositionY(levelNameLabelShadow->getPositionY() + 2.f);
 	}
