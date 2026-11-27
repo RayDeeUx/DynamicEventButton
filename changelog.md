@@ -1,9 +1,8 @@
 # DynamicEventButton Changelog
-## v1.0.8 and v1.0.9
+## v1.0.7, v1.0.8, and v1.0.9
 - 2.2091 as a game update was a net negative.
-## v1.0.7
-- Port to Geode v5.9.0 to use  `geode::Label`  .
 ## v1.0.6
+- Port to Geode v5.9.0 to use  `geode::Label`  .
 - Allow changing the endpoint for fetching event logos.
 - Fix a bug where levels shorter than a certain amount created tall labels.
 ## v1.0.5

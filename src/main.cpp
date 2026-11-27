@@ -67,7 +67,7 @@ static const std::unordered_map<TextureQuality, float> textureQualityToScaleForG
 	FIND_CHILD_SPRITE_FROM(eventButton);\
 	RESTORE_NODE_TRAITS(childSprite)
 
-bool globalLock = true;
+bool globalLock = false;
 
 class $modify(MyCreatorLayer, CreatorLayer) {
 	struct Fields {
@@ -75,27 +75,45 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		geode::Ref<LazySprite> m_eventIconShadow;
 	};
 	void fuckyourobtop(float) {
-		if (globalLock) return;
+		if (globalLock) {
+			log::info("[scheduled] probably busy doing the web request");
+			return;
+		}
 
 		FIND_EVENT_BUTTON_FROM(this);
 		FIND_CHILD_SPRITE_FROM(eventButton);
 
-		if (childSprite->getTag() == 7252025 && childSprite->getUserFlag("already_replaced"_spr) && childSprite->getChildrenCount() > 0) return;
+		if (childSprite->getTag() == 7252025 && childSprite->getUserFlag("already_replaced"_spr) && childSprite->getChildrenCount() > 0) {
+			log::info("[scheduled] already replaced and there is a child node to prove it");
+			return;
+		}
 
 		GameLevelManager* glm = GameLevelManager::get();
 		glm->getGJDailyLevelState(GJTimedLevelType::Event);
 
-		const GJGameLevel* eventLevel = glm->getSavedDailyLevel(glm->m_activeEventID);
-		if (!eventLevel) return;
+		log::info("[scheduled] glm->m_activeEventID: {}", glm->m_activeEventID);
+
+		GJGameLevel* eventLevel = glm->getSavedDailyLevel(glm->m_activeEventID);
+		if (!eventLevel) return log::info("[scheduled] no event level found");
+
+		log::info("[scheduled] eventLevel->m_levelName: {}", eventLevel->m_levelName);
+		log::info("[scheduled] eventLevel->m_creatorName: {}", eventLevel->m_creatorName);
+		log::info("[scheduled] eventLevel->m_normalPercent.value(): {}", eventLevel->m_normalPercent.value());
+		if (eventLevel->m_normalPercent.value() > 99) {
+			childSprite->setOpacity(255);
+			this->unschedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
+			return;
+		}
 
 		const bool alwaysSkeletal = Mod::get()->getSettingValue<bool>("alwaysSkeletal");
 		const int currentEventID = alwaysSkeletal ? 15 : glm->m_activeEventID - 200000;
 		const std::string& currentEventLevelName = alwaysSkeletal ? "Skeletal Shenanigans" : eventLevel->m_levelName;
 
-		log::info("m_activeEventID (CURRENT EVENT ID): {}", currentEventID);
-		log::info("currentEventLevelName: {}", currentEventLevelName);
+		log::info("[scheduled] m_activeEventID (CURRENT EVENT ID): {}", currentEventID);
+		log::info("[scheduled] currentEventLevelName: {}", currentEventLevelName);
 
 		globalLock = true;
+		log::info("[scheduled] setting globalLock to {}", globalLock);
 
 		LOAD_LAZY_SPRITE(this, currentEventID, currentEventLevelName);
 	}
@@ -115,30 +133,32 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		const int currentEventID = eventButtonData.eventID;
 		const std::string& currentEventName = eventButtonData.eventName;
 		if (!fields || !fields->m_eventIcon) {
+			this->unschedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
 			globalLock = false;
-			return log::error("no fields or event icon found");
+			return log::error("[onEventLevelIconDownloadFinished] no fields or event icon found");
 		}
 
-		// log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
+		log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
 
 		if (result.isErr()) {
-			// log::info("could not load level icon for event level ID {} ({})", currentEventID, currentEventName);
+			log::info("could not load level icon for event level ID {} ({})", currentEventID, currentEventName);
 			if (fields->m_eventIcon->getUserFlag("attempted-again"_spr)) {
+				this->unschedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
 				globalLock = false;
-				return log::info("giving up now, there's no point in trying a third time");
+				return log::info("[onEventLevelIconDownloadFinished] giving up now, there's no point in trying a third time");
 			}
 			fields->m_eventIcon->setUserFlag("attempted-again"_spr, true);
 			const int eventID = currentEventID;
 			eventButtonData.formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? CODEBERG(eventID) : GITHUB(eventID);
-			// log::info("trying again with {}", eventButtonData.formattedURL);
+			log::info("trying again with {}", eventButtonData.formattedURL);
 			fields->m_eventIcon->loadFromUrl(eventButtonData.formattedURL);
 			return;
 		}
 
-		// log::info("making event icon now. successful URL: {}", eventButtonData.formattedURL);
+		log::info("making event icon now. successful URL: {}", eventButtonData.formattedURL);
 
-		FIND_EVENT_BUTTON_FROM(this) log::info("could not find eventButton");
-		FIND_CHILD_SPRITE_FROM(eventButton) log::info("could not find childSprite");
+		FIND_EVENT_BUTTON_FROM(this) log::info("[onEventLevelIconDownloadFinished] could not find eventButton");
+		FIND_CHILD_SPRITE_FROM(eventButton) log::info("[onEventLevelIconDownloadFinished] could not find childSprite");
 
 		if (childSprite->getTag() == 7252025 && childSprite->getUserFlag("already_replaced"_spr)) return log::info("childSprite already replaced");
 		for (CCNode* node : CCArrayExt<CCNode*>(childSprite->getChildren())) {
@@ -216,27 +236,31 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		const Fields* fields = this->m_fields.self();
 
 		if (!fields || !fields->m_eventIconShadow || !fields->m_eventIcon) {
+			this->unschedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
 			globalLock = false;
+			log::info("[onEventLevelIconShadowDownloadFinished] no m_eventIconShadow or m_eventIcon or fields");
 			return;
 		}
 
-		// log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
+		log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
 
 		if (shadowResult.isErr()) {
-			// log::info("could not load level icon shadow for event level ID {} ({})", eventButtonData.eventID, eventButtonData.eventName);
+			log::info("could not load level icon shadow for event level ID {} ({})", eventButtonData.eventID, eventButtonData.eventName);
 			if (fields->m_eventIconShadow->getUserFlag("attempted-again"_spr)) {
+				this->unschedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
 				globalLock = false;
-				return log::info("giving up now, there's no point in trying a third time");
+				log::info("[onEventLevelIconShadowDownloadFinished] giving up now, there's no point in trying a third time");
+				return;
 			}
 			fields->m_eventIconShadow->setUserFlag("attempted-again"_spr, true);
 			const int eventID = eventButtonData.eventID;
 			eventButtonData.formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? CODEBERG(eventID) : GITHUB(eventID);
-			// log::info("trying again with {}", eventButtonData.formattedURL);
+			log::info("trying again with {}", eventButtonData.formattedURL);
 			fields->m_eventIconShadow->loadFromUrl(eventButtonData.formattedURL);
 			return;
 		}
 
-		// log::info("making event icon shadow now. successful URL: {}", eventButtonData.formattedURL);
+		log::info("making event icon shadow now. successful URL: {}", eventButtonData.formattedURL);
 
 		replacementSprite->addChild(fields->m_eventIconShadow);
 
@@ -253,6 +277,10 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 			fields->m_eventIcon->setPositionY(fields->m_eventIcon->getPositionY() - 7.5f);
 			fields->m_eventIconShadow->setPositionY(fields->m_eventIconShadow->getPositionY() - 7.5f);
 		}
+
+		this->unschedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
+		globalLock = false;
+		log::info("[scheduled] setting globalLock to {}", globalLock);
 	}
 };
 
@@ -282,7 +310,7 @@ class $modify(MyDailyLevelNode, DailyLevelNode) {
 		const std::string& currentEventLevelName = alwaysSkeletal ? "Skeletal Shenanigans" : level->m_levelName;
 		log::info("[init] eventID: {}", eventID);
 		log::info("[init] glmEventID: {}", glmEventID);
-		if (eventID != glmEventID) return true;
+		if (eventID > glmEventID) return true;
 
 		FIND_CREATORLAYER_IF_NULL_RETURN true;
 		FIND_EVENT_BUTTON_FROM(cl) true;
