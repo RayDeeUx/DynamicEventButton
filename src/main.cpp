@@ -67,19 +67,27 @@ static const std::unordered_map<TextureQuality, float> textureQualityToScaleForG
 	FIND_CHILD_SPRITE_FROM(eventButton);\
 	RESTORE_NODE_TRAITS(childSprite)
 
+bool globalLock = true;
+
 class $modify(MyCreatorLayer, CreatorLayer) {
 	struct Fields {
 		geode::Ref<LazySprite> m_eventIcon;
 		geode::Ref<LazySprite> m_eventIconShadow;
 	};
-	bool init() {
-		if (!CreatorLayer::init()) return false;
-		if (!Mod::get()->getSettingValue<bool>("enabled")) return true;
+	void fuckyourobtop(float) {
+		if (globalLock) return;
+
+		FIND_EVENT_BUTTON_FROM(this);
+		FIND_CHILD_SPRITE_FROM(eventButton);
+
+		if (childSprite->getTag() == 7252025) return;
+		if (childSprite->getUserFlag("already_replaced"_spr) && childSprite->getChildrenCount() > 0) return;
+
 		GameLevelManager* glm = GameLevelManager::get();
 		glm->getGJDailyLevelState(GJTimedLevelType::Event);
 
 		const GJGameLevel* eventLevel = glm->getSavedDailyLevel(glm->m_activeEventID);
-		if (!eventLevel) return true;
+		if (!eventLevel) return;
 
 		const bool alwaysSkeletal = Mod::get()->getSettingValue<bool>("alwaysSkeletal");
 		const int currentEventID = alwaysSkeletal ? 15 : glm->m_activeEventID - 200000;
@@ -88,7 +96,18 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		log::info("m_activeEventID (CURRENT EVENT ID): {}", currentEventID);
 		log::info("currentEventLevelName: {}", currentEventLevelName);
 
+		globalLock = true;
+
 		LOAD_LAZY_SPRITE(this, currentEventID, currentEventLevelName);
+	}
+	bool init() {
+		if (!CreatorLayer::init()) return false;
+		if (!Mod::get()->getSettingValue<bool>("enabled")) return true;
+
+		this->schedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
+		this->addCleanupCallback([]() {
+			globalLock = false;
+		});
 
 		return true;
 	}
@@ -96,13 +115,19 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		Fields* fields = this->m_fields.self();
 		const int currentEventID = eventButtonData.eventID;
 		const std::string& currentEventName = eventButtonData.eventName;
-		if (!fields || !fields->m_eventIcon) return log::error("no fields or event icon found");
+		if (!fields || !fields->m_eventIcon) {
+			globalLock = false;
+			return log::error("no fields or event icon found");
+		}
 
 		// log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
 
 		if (result.isErr()) {
 			// log::info("could not load level icon for event level ID {} ({})", currentEventID, currentEventName);
-			if (fields->m_eventIcon->getUserFlag("attempted-again"_spr)) return log::info("giving up now, there's no point in trying a third time");
+			if (fields->m_eventIcon->getUserFlag("attempted-again"_spr)) {
+				globalLock = false;
+				return log::info("giving up now, there's no point in trying a third time");
+			}
 			fields->m_eventIcon->setUserFlag("attempted-again"_spr, true);
 			const int eventID = currentEventID;
 			eventButtonData.formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? CODEBERG(eventID) : GITHUB(eventID);
@@ -137,10 +162,10 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 			fields->m_eventIcon->setScale(std::min(xRatio, yRatio));
 		}
 
-		fields->m_eventIconShadow = Ref(LazySprite::create({40.f, 40.f}, false));\
-		fields->m_eventIconShadow->setLoadCallback([this, eventButtonData, replacementSprite](const Result<>& shadowResult) {\
-			this->onEventLevelIconShadowDownloadFinished(shadowResult, eventButtonData, replacementSprite);\
-		});\
+		fields->m_eventIconShadow = Ref(LazySprite::create({40.f, 40.f}, false));
+		fields->m_eventIconShadow->setLoadCallback([this, eventButtonData, replacementSprite](const Result<>& shadowResult) {
+			this->onEventLevelIconShadowDownloadFinished(shadowResult, eventButtonData, replacementSprite);
+		});
 		fields->m_eventIconShadow->loadFromUrl(eventButtonData.formattedURL);
 
 		const bool wordWrapping = Mod::get()->getSettingValue<bool>("wordWrapping") && currentEventName.length() < 16;
@@ -159,17 +184,17 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		levelNameLabel->setPosition({52.f, 22.5f});
 		replacementSprite->addChild(levelNameLabel);
 
+		childSprite->addChildAtPosition(replacementSprite, Anchor::Center);
+		levelNameLabel->setID("dynamic-event-label"_spr);
+		replacementSprite->setID("dynamic-event-button"_spr);
+		fields->m_eventIcon->setID("dynamic-event-icon"_spr);
+		levelNameLabelShadow->setID("dynamic-event-label-shadow"_spr);
+
+		childSprite->setUserFlag("already_replaced"_spr, true);
 		childSprite->setCascadeOpacityEnabled(false);
 		childSprite->setCascadeColorEnabled(false);
 		childSprite->setTag(7252025);
 		childSprite->setOpacity(0);
-
-		childSprite->addChildAtPosition(replacementSprite, Anchor::Center);
-		replacementSprite->setID("dynamic-event-button"_spr);
-
-		fields->m_eventIcon->setID("dynamic-event-icon"_spr);
-		levelNameLabelShadow->setID("dynamic-event-label-shadow"_spr);
-		levelNameLabel->setID("dynamic-event-label"_spr);
 
 		if (Mod::get()->getSettingValue<bool>("noNameLabel")) {
 			levelNameLabel->setVisible(false);
@@ -181,21 +206,29 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		levelNameLabel->setAlignment(geode::Label::Alignment::Center);
 		levelNameLabel->setScale(levelNameLabel->getScale() * 1.1f);
 		levelNameLabel->setPositionY(levelNameLabel->getPositionY() + 2.f);
+		levelNameLabel->setBreakWords(true);
 
 		levelNameLabelShadow->setAlignment(geode::Label::Alignment::Center);
 		levelNameLabelShadow->setScale(levelNameLabelShadow->getScale() * 1.1f);
 		levelNameLabelShadow->setPositionY(levelNameLabelShadow->getPositionY() + 2.f);
+		levelNameLabel->setBreakWords(true);
 	}
 	void onEventLevelIconShadowDownloadFinished(const Result<>& shadowResult, EventButtonData eventButtonData, CCSprite* replacementSprite) {
 		const Fields* fields = this->m_fields.self();
 
-		if (!fields || !fields->m_eventIconShadow || !fields->m_eventIcon) return;
+		if (!fields || !fields->m_eventIconShadow || !fields->m_eventIcon) {
+			globalLock = false;
+			return;
+		}
 
 		// log::info("eventButtonData.formattedURL: {}", eventButtonData.formattedURL);
 
 		if (shadowResult.isErr()) {
 			// log::info("could not load level icon shadow for event level ID {} ({})", eventButtonData.eventID, eventButtonData.eventName);
-			if (fields->m_eventIconShadow->getUserFlag("attempted-again"_spr)) return log::info("giving up now, there's no point in trying a third time");
+			if (fields->m_eventIconShadow->getUserFlag("attempted-again"_spr)) {
+				globalLock = false;
+				return log::info("giving up now, there's no point in trying a third time");
+			}
 			fields->m_eventIconShadow->setUserFlag("attempted-again"_spr, true);
 			const int eventID = eventButtonData.eventID;
 			eventButtonData.formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? CODEBERG(eventID) : GITHUB(eventID);
