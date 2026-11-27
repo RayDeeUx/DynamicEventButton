@@ -1,4 +1,6 @@
 # DynamicEventButton Changelog
+## v1.0.8
+- 2.2091 as a game update was a net negative.
 ## v1.0.7
 - Port to Geode v5.9.0 to use  `geode::Label`  .
 ## v1.0.6
