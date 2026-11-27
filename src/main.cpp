@@ -80,8 +80,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		FIND_EVENT_BUTTON_FROM(this);
 		FIND_CHILD_SPRITE_FROM(eventButton);
 
-		if (childSprite->getTag() == 7252025) return;
-		if (childSprite->getUserFlag("already_replaced"_spr) && childSprite->getChildrenCount() > 0) return;
+		if (childSprite->getTag() == 7252025 && childSprite->getUserFlag("already_replaced"_spr) && childSprite->getChildrenCount() > 0) return;
 
 		GameLevelManager* glm = GameLevelManager::get();
 		glm->getGJDailyLevelState(GJTimedLevelType::Event);
@@ -141,7 +140,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		FIND_EVENT_BUTTON_FROM(this) log::info("could not find eventButton");
 		FIND_CHILD_SPRITE_FROM(eventButton) log::info("could not find childSprite");
 
-		if (childSprite->getTag() == 7252025) return log::info("childSprite already replaced");
+		if (childSprite->getTag() == 7252025 && childSprite->getUserFlag("already_replaced"_spr)) return log::info("childSprite already replaced");
 		for (CCNode* node : CCArrayExt<CCNode*>(childSprite->getChildren())) {
 			if (string::startsWith(node->getID(), "dynamic-event-"_spr)) continue;
 			node->setSkewX(90.f); // quasi-invisibility; aint nobody got time to change this node trait and i sure as hell won't store node traits in a new data structure
