@@ -83,8 +83,8 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		FIND_EVENT_BUTTON_FROM(this);
 		FIND_CHILD_SPRITE_FROM(eventButton);
 
-		if (childSprite->getTag() == 7252025 && childSprite->getUserFlag("already_replaced"_spr) && childSprite->getChildrenCount() > 0) {
-			log::info("[scheduled] already replaced and there is a child node to prove it");
+		if (childSprite->getTag() == 7252025 && childSprite->getUserFlag("already_replaced"_spr) && childSprite->getChildByID("dynamic-event-button"_spr)) {
+			log::info("[scheduled] already replaced and there is a child node from this mod to prove it");
 			return;
 		}
 
@@ -122,8 +122,21 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		if (!Mod::get()->getSettingValue<bool>("enabled")) return true;
 
 		this->schedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
+		this->addOnEnterCallback([cl = geode::Ref(this)]() {
+			globalLock = false;
+			log::info("[addOnExitCallback] setting globalLock to {}", globalLock);
+			cl->schedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
+			log::info("[addOnExitCallback] scheduling the func");
+		});
+		this->addOnExitCallback([cl = geode::Ref(this)]() {
+			globalLock = false;
+			log::info("[addOnExitCallback] setting globalLock to {}", globalLock);
+			cl->unschedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
+			log::info("[addOnExitCallback] unscheduling the func");
+		});
 		this->addCleanupCallback([]() {
 			globalLock = false;
+			log::info("[addCleanupCallback] setting globalLock to {}", globalLock);
 		});
 
 		return true;
@@ -160,7 +173,10 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		FIND_EVENT_BUTTON_FROM(this) log::info("[onEventLevelIconDownloadFinished] could not find eventButton");
 		FIND_CHILD_SPRITE_FROM(eventButton) log::info("[onEventLevelIconDownloadFinished] could not find childSprite");
 
-		if (childSprite->getTag() == 7252025 && childSprite->getUserFlag("already_replaced"_spr)) return log::info("childSprite already replaced");
+		if (childSprite->getTag() == 7252025 && childSprite->getUserFlag("already_replaced"_spr) && childSprite->getChildByID("dynamic-event-button"_spr)) {
+			globalLock = false;
+			return log::info("childSprite already replaced");
+		}
 		for (CCNode* node : CCArrayExt<CCNode*>(childSprite->getChildren())) {
 			if (string::startsWith(node->getID(), "dynamic-event-"_spr)) continue;
 			node->setSkewX(90.f); // quasi-invisibility; aint nobody got time to change this node trait and i sure as hell won't store node traits in a new data structure
@@ -310,7 +326,7 @@ class $modify(MyDailyLevelNode, DailyLevelNode) {
 		const std::string& currentEventLevelName = alwaysSkeletal ? "Skeletal Shenanigans" : level->m_levelName;
 		log::info("[init] eventID: {}", eventID);
 		log::info("[init] glmEventID: {}", glmEventID);
-		if (eventID > glmEventID) return true;
+		if (eventID > glmEventID && glmEventID > 0) return true;
 
 		FIND_CREATORLAYER_IF_NULL_RETURN true;
 		FIND_EVENT_BUTTON_FROM(cl) true;
