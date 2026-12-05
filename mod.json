@@ -8,7 +8,7 @@
 	},
 	"id": "raydeeux.dynamiceventbutton",
 	"name": "DynamicEventButton",
-	"version": "v1.0.9",
+	"version": "v1.0.10",
 	"developer": "RayDeeUx",
 	"description": "Retextures the Event button based on the current Event level.",
 	"repository": "https://codeberg.org/RayDeeUx/DynamicEventButton",

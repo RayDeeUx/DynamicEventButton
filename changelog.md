@@ -1,4 +1,6 @@
 # DynamicEventButton Changelog
+## v1.0.10
+- Fix a bug where the dynamic event button sprite would disappear when Fast Menu (or similar options from mod menus) were not enabled.
 ## v1.0.7, v1.0.8, and v1.0.9
 - 2.2091 as a game update was a net negative.
 ## v1.0.6

@@ -29,10 +29,13 @@ static const std::unordered_map<TextureQuality, float> textureQualityToScaleForG
 #define GITHUB(eventID) fmt::format("https://raw.githubusercontent.com/RayDeeUx/DynamicEventButtonData/main/{}/{}.png", whichFolder, eventID)
 #define CODEBERG(eventID) fmt::format("https://codeberg.org/RayDeeUx/DynamicEventButtonData/raw/branch/main/{}/{}.png", whichFolder, eventID)
 
-#define LOAD_LAZY_SPRITE(mcl, eventID, eventName)\
-	MyCreatorLayer::Fields* fields = mcl->m_fields.self();\
+#define GET_BASIC_INFO(eventID, eventName)\
 	const std::string& formattedURL = Mod::get()->getSettingValue<bool>("useGitHub") ? GITHUB(eventID) : CODEBERG(eventID);\
 	EventButtonData currentEventData = { eventID, eventName, formattedURL };\
+
+#define LOAD_LAZY_SPRITE(mcl, eventID, eventName)\
+	GET_BASIC_INFO(eventID, eventName)\
+	MyCreatorLayer::Fields* fields = mcl->m_fields.self();\
 	fields->m_eventIcon = Ref(LazySprite::create({40.f, 40.f}, false));\
 	fields->m_eventIcon->setLoadCallback([mcl, currentEventData](const Result<>& result) {\
 		mcl->onEventLevelIconDownloadFinished(result, currentEventData);\
@@ -294,7 +297,7 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 			fields->m_eventIconShadow->setPositionY(fields->m_eventIconShadow->getPositionY() - 7.5f);
 		}
 
-		this->unschedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
+		// this->unschedule(schedule_selector(MyCreatorLayer::fuckyourobtop));
 		globalLock = false;
 		log::info("[scheduled] setting globalLock to {}", globalLock);
 	}
