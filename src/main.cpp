@@ -222,6 +222,17 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 		levelNameLabel->setPosition({52.f, 22.5f});
 		replacementSprite->addChild(levelNameLabel);
 
+		// log::info("m_currentEventID: {}", GameLevelManager::get()->m_currentEventID);
+		// log::info("m_activeEventID: {}", GameLevelManager::get()->m_activeEventID);
+		// log::info("m_lastSeenEventID: {}", GameLevelManager::get()->m_lastSeenEventID);
+		if (GameLevelManager::get()->m_activeEventID < GameLevelManager::get()->m_lastSeenEventID) {
+			CCSprite* exMarkReplacement = CCSprite::createWithSpriteFrameName("exMark_001.png");
+			exMarkReplacement->setID("stupid-ex-mark"_spr);
+			exMarkReplacement->setPosition({20.f, 78.351f});
+			exMarkReplacement->setScale(.8f);
+			replacementSprite->addChild(exMarkReplacement);
+		}
+
 		childSprite->addChildAtPosition(replacementSprite, Anchor::Center);
 		levelNameLabel->setID("dynamic-event-label"_spr);
 		replacementSprite->setID("dynamic-event-button"_spr);

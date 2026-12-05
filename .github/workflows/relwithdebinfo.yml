@@ -43,7 +43,7 @@ jobs:
           export-symbols: true
           export-pdb: true
           bindings: RayDeeUx/bindings
-          bindings-ref: "tryGetDailyStatus"
+          bindings-ref: "fuck-robtop-for-removeing-all-node-children"
           combine: true
           target: ${{ matrix.config.target }}
 
