@@ -1,4 +1,6 @@
 # DynamicEventButton Changelog
+## v1.0.11
+- Fix inconsistencies with GD vanilla exclamation mark indicators.
 ## v1.0.10
 - Fix a bug where the dynamic event button sprite would disappear when Fast Menu (or similar options from mod menus) were not enabled.
 - Fix a bug where the new event level indicator would disappear.

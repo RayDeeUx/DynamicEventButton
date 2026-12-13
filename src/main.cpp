@@ -229,8 +229,14 @@ class $modify(MyCreatorLayer, CreatorLayer) {
 			CCSprite* exMarkReplacement = CCSprite::createWithSpriteFrameName("exMark_001.png");
 			exMarkReplacement->setID("stupid-ex-mark"_spr);
 			exMarkReplacement->setPosition({20.f, 78.351f});
+			#ifdef GEODE_IS_MOBILE
+			exMarkReplacement->setPositionY(83.351f);
+			#endif
 			exMarkReplacement->setScale(.8f);
 			replacementSprite->addChild(exMarkReplacement);
+			exMarkReplacement->runAction(geode::cocos::CallFuncExt::create([foo = geode::Ref(exMarkReplacement)]() {
+				foo->setZOrder(foo->getZOrder() + 2);
+			}));
 		}
 
 		childSprite->addChildAtPosition(replacementSprite, Anchor::Center);
